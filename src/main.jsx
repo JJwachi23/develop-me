@@ -1,11 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import Diagram from './Diagram.jsx'
+import WorkshopRoadmap, { workshopPath } from './WorkshopRoadmap.jsx'
 import { weeks, phases, coreWeeks, extraWeeks, passScore } from './curriculum.js'
+import { workshops } from './workshops.js'
 import './styles.css'
 
 const storageKey = 'develop-me:backend-roadmap:v1'
-const blank = () => ({ topics: {}, exercises: {}, quizzes: {} })
+const blank = () => ({ topics: {}, exercises: {}, quizzes: {}, workshops: {} })
 const pad = number => String(number).padStart(2, '0')
 const topicId = (week, index) => week.id + '-' + index
 
@@ -20,6 +22,7 @@ function readProgress() {
         topics: saved?.topics ?? {},
         exercises: saved?.exercises ?? {},
         quizzes: saved?.quizzes ?? {},
+        workshops: saved?.workshops ?? {},
       },
     }
   } catch {
@@ -232,14 +235,20 @@ function App() {
   const [weekId, setWeekId] = useState(() => weekFromUrl() ??
     weeks.find(week => !metrics([week], data).completeWeeks)?.id ?? 1)
   const [view, setView] = useState('lessons')
+  const [hash, setHash] = useState(() => location.hash)
+  const workshopMode = hash === '#workshops' || workshops.some(item => workshopPath(item) === hash)
   const panelHeading = useRef(null)
   const week = weeks.find(item => item.id === weekId)
   const phase = phases.find(item => item.first <= weekId && item.last >= weekId)
   const result = metrics([week], data)
+  const relatedWorkshop = workshops.find(item => item.week === weekId)
 
   useEffect(() => {
     function syncWeek() {
-      setWeekId(weekFromUrl() ?? 1)
+      setHash(location.hash)
+      const nextWeek = weekFromUrl()
+      if (nextWeek) setWeekId(nextWeek)
+      if (!location.hash) setWeekId(1)
       setView('lessons')
     }
     function syncProgress(event) {
@@ -312,10 +321,16 @@ function App() {
             <span className="brand-mark" aria-hidden="true">↗</span>
             <span>Backend Roadmap</span>
           </a>
-          <span className="header-meta">12 สัปดาห์หลัก <span aria-hidden="true">·</span> 4 สัปดาห์ต่อยอด</span>
+          <nav className="site-nav" aria-label="เมนูหลัก">
+            <a href={'#week-' + pad(weekId)} aria-current={!workshopMode ? 'page' : undefined}>บทเรียน</a>
+            <a href="#workshops" aria-current={workshopMode ? 'page' : undefined}>Workshop</a>
+          </nav>
         </div>
       </header>
-      <main className="layout">
+      {workshopMode ? (
+        <WorkshopRoadmap hash={hash} completedChecks={data.workshops} available={available}
+          toggleCheck={key => toggle('workshops', key)} />
+      ) : <main className="layout">
         <section className="intro">
           <span className="small-label intro-label">สำหรับผู้จบ Software Engineering ใหม่</span>
           <h1>เส้นทางสู่ <em>Backend Developer</em></h1>
@@ -355,11 +370,12 @@ function App() {
               : <Quiz key={weekId} week={week} record={data.quizzes[weekId]} saveQuiz={saveQuiz} />}
             <footer className="week-footer">
               {weekId > 1 && <button className="outline-button" onClick={() => { selectWeek(weekId - 1); panelHeading.current?.focus() }}>← สัปดาห์ก่อน</button>}
+              {relatedWorkshop && <a className="outline-button" href={workshopPath(relatedWorkshop)}>Workshop สัปดาห์นี้</a>}
               {weekId < weeks.length && <button className="outline-button week-next" onClick={() => { selectWeek(weekId + 1); panelHeading.current?.focus() }}>สัปดาห์ถัดไป →</button>}
             </footer>
           </section>
         </div>
-      </main>
+      </main>}
     </>
   )
 }

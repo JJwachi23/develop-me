@@ -35,8 +35,6 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); width
   display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px;
   color: #172019; background: var(--accent); font-size: 22px; font-weight: 760; flex: none;
 }
-.header-meta { font-size: 13px; color: var(--muted); text-align: right; }
-.header-meta span { color: var(--accent); margin-inline: 4px; }
 
 .intro { padding: 49px 0 29px; }
 .small-label { color: var(--muted); font: 600 11px/1.4 var(--mono); letter-spacing: .09em; }
@@ -186,7 +184,6 @@ progress::-moz-progress-bar { background: var(--bar-color); border-radius: 9px; 
 @media (max-width: 460px) {
   .layout { width: calc(100% - 26px); }
   .header-inner { min-height: 56px; }
-  .header-meta { font-size: 10px; }
   .brand { font-size: 13px; gap: 6px; }
   .brand-mark { width: 27px; height: 27px; font-size: 18px; }
   .intro p { font-size: 14px; }
@@ -201,4 +198,28 @@ progress::-moz-progress-bar { background: var(--bar-color); border-radius: 9px; 
 @media (prefers-reduced-motion: reduce) {
   .flow-dash { animation: none; stroke-dasharray: none; }
   progress::-webkit-progress-value { transition: none; }
+}
+
+.site-nav { display: flex; flex-wrap: wrap; gap: 5px 12px; justify-content: flex-end; }
+.site-nav a, .workshop-link { color: var(--muted); font-size: 13px; font-weight: 690; }
+.site-nav a { padding: 6px 3px; border-bottom: 2px solid transparent; }
+.site-nav a[aria-current], .site-nav a:hover, .workshop-link:hover { color: var(--accent); }
+.site-nav a[aria-current] { border-color: var(--accent); }
+.workshop-curriculum { grid-template-columns: minmax(240px, 285px) minmax(0, 1fr); }
+.workshop-header { border-bottom: 1px solid var(--border); }
+.workshop-header p strong { color: #e0ebe3; font-weight: 700; }
+.workshop-link { text-decoration: underline; text-underline-offset: 3px; }
+.workshop-steps { padding-left: 24px; list-style: decimal; display: grid; gap: 7px; }
+.workshop-steps li { padding: 9px 11px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-raised); }
+.workshop-steps li::marker { color: var(--accent); }
+.workshop-step-title { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; font-size: 14px; }
+.workshop-step-title span { color: var(--accent); font-size: 12px; }
+
+@media (max-width: 760px) {
+  .workshop-curriculum { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 460px) {
+  .site-nav { column-gap: 7px; }
+  .site-nav a { font-size: 12px; }
 }
